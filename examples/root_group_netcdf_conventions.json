@@ -1,0 +1,8 @@
+{
+  "zarr_format": 3,
+  "node_type": "group",
+  "attributes": {
+    "Conventions": "NZ-1.0 CF-1.12",
+    "title": "Dataset converted from netCDF, keeping the netCDF spelling of Conventions"
+  }
+}

@@ -47,15 +47,21 @@ spec. No changes to CF are required.
 - UUID: `d0a980b5-c644-4dcc-85a1-283799a58f40`. Repository home: `zarr-conventions/nz`.
 - Declaration via `"conventions": "NZ-1.0"` in root group `attributes`. Space-separated
   for multi-convention datasets: `"conventions": "NZ-1.0 CF-1.12"`.
-- `Conventions` (capital C, NUG legacy) treated as equivalent to `conventions` during reading.
+- `conventions` is preferred for new datasets. `Conventions` (capital C, NUG legacy) is
+  equally valid in a conforming dataset and is treated as equivalent during reading. The
+  schema accepts either.
 - A `zarr_conventions` CMO entry in a **dataset** (per zarr-conventions-spec framework) is
   optional but recommended. The spec's Convention Declaration note correctly says datasets
   "MAY additionally include" this entry.
 - The spec's "Convention Registration" section shows the CMO object that registers **the
   convention itself** in the zarr-conventions framework — a one-time act by the convention
   author, not a per-dataset requirement. These are two different things and should not be
-  confused. The spec prose "The convention must be registered" describes the convention's
-  own framework registration; it does not impose a MUST on datasets.
+  confused. The Convention Registration prose says a dataset MAY carry the entry; it does
+  not impose a MUST on datasets, and the schema does not require the entry on any node.
+- When a dataset carries the `zarr_conventions` entry, it goes on the root group and applies
+  to every array below it. Arrays do not repeat it.
+- The schema validates one `zarr.json` at a time and cannot tell a root group from a child
+  group. Its group branch describes the root group; child groups are outside its scope.
 
 ### Zarr v3 as baseline
 
