@@ -14,15 +14,5 @@
   },
   "fill_value": "NaN",
   "codecs": [{ "name": "bytes", "configuration": { "endian": "little" } }],
-  "attributes": {
-    "zarr_conventions": [
-      {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v1/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/nz/blob/v1/README.md",
-        "uuid": "d0a980b5-c644-4dcc-85a1-283799a58f40",
-        "name": "NZ-1.0",
-        "description": "Structural interoperability layer for scientific array conventions on Zarr v3"
-      }
-    ]
-  }
+  "attributes": {}
 }

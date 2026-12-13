@@ -2,8 +2,8 @@
 
 - **UUID**: d0a980b5-c644-4dcc-85a1-283799a58f40
 - **Name**: NZ-1.0
-- **Schema URL**: "https://github.com/zarr-conventions/nz/blob/v1-proposed/schema.json"
-- **Spec URL**: "https://github.com/zarr-conventions/nz/blob/v1-proposed/README.md"
+- **Schema URL**: "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v0.1/schema.json"
+- **Spec URL**: "https://github.com/zarr-conventions/nz/blob/v0.1/README.md"
 - **Scope**: Array, Group
 - **Extension Maturity Classification**: Proposal
 - **Owner**: @dblodgett-usgs
@@ -32,6 +32,7 @@ All properties use standard attribute names (not namespaced) and are placed at t
   - [Basic array](examples/array_basic.json)
   - [Array with \_FillValue](examples/array_fillvalue.json)
   - [Root group with CF-1.12](examples/root_group_cf.json)
+  - [Root group with the netCDF `Conventions` spelling](examples/root_group_netcdf_conventions.json)
   - [Dimension coordinate array](examples/dimension_coordinate.json)
 
 ## Contents
@@ -94,14 +95,14 @@ The ordering is: Zarr v3 spec → NZ → domain conventions (CF, GeoZarr, etc.).
 
 ## Convention Registration
 
-The convention must be registered in `zarr_conventions`:
+NZ-1.0 is registered in the [zarr-conventions-spec](https://github.com/zarr-conventions/zarr-conventions-spec) framework with the convention metadata object below. A dataset MAY carry this object in a `zarr_conventions` array on its root group. The entry is optional. One entry on the root group applies to every array in the hierarchy, so arrays do not need to repeat it.
 
 ```json
 {
   "zarr_conventions": [
     {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/nz/blob/v1/README.md",
+      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v0.1/schema.json",
+      "spec_url": "https://github.com/zarr-conventions/nz/blob/v0.1/README.md",
       "uuid": "d0a980b5-c644-4dcc-85a1-283799a58f40",
       "name": "NZ-1.0",
       "description": "Structural interoperability layer for scientific array conventions on Zarr v3"
@@ -143,9 +144,9 @@ A dataset conforming to multiple conventions lists them space-separated, ordered
 }
 ```
 
-The `conventions` attribute is case-insensitive for the purpose of matching convention identifiers. The `Conventions` attribute (capital C), used in the NUG, MUST be treated as equivalent to `conventions` during reading for backward compatibility with datasets produced by netCDF toolchains.
+Convention identifiers are matched without regard to case. New datasets SHOULD use the lowercase `conventions` attribute. The `Conventions` attribute (capital C), used in the NUG, is equally valid in an NZ dataset and MUST be treated as equivalent to `conventions` during reading — datasets produced by netCDF toolchains conform without renaming the attribute. When both attributes are present, the dataset is an NZ dataset if either one contains `"NZ-1.0"`.
 
-> **Note:** NZ uses the `conventions` string attribute at the root group level for declaration. This is consistent with the NUG `Conventions` attribute pattern and with how xarray and existing CF-Zarr tools already use this field. Datasets conforming to the [zarr-conventions-spec](https://github.com/zarr-conventions/zarr-conventions-spec) framework MAY additionally include a `zarr_conventions` entry per that framework.
+> **Note:** NZ uses the `conventions` string attribute at the root group level for declaration. This is consistent with the NUG `Conventions` attribute pattern and with the `Conventions` attribute that datasets converted from netCDF already carry. Tools such as xarray pass that attribute through unchanged; they do not write a declaration of their own. Datasets conforming to the [zarr-conventions-spec](https://github.com/zarr-conventions/zarr-conventions-spec) framework MAY additionally include a `zarr_conventions` entry per that framework, placed on the root group as described in [Convention Registration](#convention-registration).
 
 ## Data Model
 
@@ -281,9 +282,10 @@ NZ uses standard (non-namespaced) attribute names. Only attributes that define o
 
 ### Root Group Attributes
 
-| Attribute     | Type   | Obligation | Semantics                                                         |
-| ------------- | ------ | ---------- | ----------------------------------------------------------------- |
-| `conventions` | string | MUST       | Space-separated convention identifiers; MUST include `"NZ-1.0"` |
+| Attribute                         | Type   | Obligation | Semantics                                                         |
+| --------------------------------- | ------ | ---------- | ----------------------------------------------------------------- |
+| `conventions` (or `Conventions`)  | string | MUST       | Space-separated convention identifiers; MUST include `"NZ-1.0"`   |
+| `zarr_conventions`                | array  | MAY        | Convention metadata objects; see [Convention Registration](#convention-registration) |
 
 ### Array Attributes
 
@@ -299,6 +301,10 @@ NZ uses standard (non-namespaced) attribute names. Only attributes that define o
 | --------------------------- | ---------------- | ------------------------------------------------------------------------------ |
 | `dimension_names`           | `zarr.json` root | MUST be present; MUST have same length as `shape`; no `null` or `""` entries   |
 | shared dimension constraint | within group     | All arrays sharing a dimension label MUST have the same length along that axis |
+
+### Schema Scope
+
+The [JSON Schema](schema.json) for this convention validates one `zarr.json` document at a time: the root group of an NZ dataset, or an array. It is not meant for child groups, which carry no NZ requirement of their own and would fail the root group's declaration check. Two requirements involve more than one field or more than one document and are outside what the schema checks: that `dimension_names` has the same length as `shape`, and the shared dimension constraint.
 
 ## Naming Rules
 
@@ -408,7 +414,7 @@ The following topics are explicitly deferred to conventions built on NZ. They ar
 An NZ-1.0 compliant dataset:
 
 1. Is a valid Zarr v3 dataset.
-2. Has `"NZ-1.0"` in the `conventions` attribute of its root group `zarr.json`.
+2. Has `"NZ-1.0"` in the `conventions` attribute (or `Conventions`) of its root group `zarr.json`.
 3. Has fully populated `dimension_names` (no `null` or empty-string entries) in every array `zarr.json`.
 4. Satisfies the shared dimension constraint: within any group, all arrays sharing a dimension label have the same length along that axis.
 5. Uses `_FillValue` in array attributes (when present) as the semantic missing data indicator, distinct from the storage `fill_value`.
@@ -434,7 +440,7 @@ An NZ-1.0 compliant dataset:
 | Dimension definition    | Declared, named, and sized; shared by structural reference in file | Label in `dimension_names`; co-extent enforced by shared dimension constraint                    |
 | Coordinate variable     | 1D variable whose name matches a dimension name                    | Array whose `dimension_names` entry matches its own name                                         |
 | Attribute type          | Declared NC type (`NC_FLOAT`, `NC_DOUBLE`, etc.)                   | JSON type; domain conventions MAY define precision rules                                         |
-| `Conventions` attribute | Root-level string, capital C                                       | `conventions` root group attribute; `Conventions` treated as equivalent during reading           |
+| `Conventions` attribute | Root-level string, capital C                                       | `conventions` root group attribute preferred; `Conventions` equally valid                        |
 | Unlimited dimension     | Supported                                                          | Not defined (out of scope)                                                                       |
 | User-defined types      | Supported in netCDF-4                                              | Not defined (out of scope)                                                                       |
 | File identification     | `.nc` suffix                                                       | `"zarr_format": 3` in root `zarr.json`                                                           |

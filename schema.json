@@ -16,20 +16,36 @@
     },
     "attributes": {
       "type": "object",
-      "description": "Zarr attributes containing convention metadata and properties",
+      "description": "Zarr attributes",
       "properties": {
         "zarr_conventions": {
           "type": "array",
-          "description": "Array of convention metadata objects",
-          "contains": {
-            "$ref": "#/$defs/conventionMetadata"
+          "description": "Optional array of convention metadata objects. An entry for NZ, identified by its uuid or name, must match the NZ convention metadata object.",
+          "items": {
+            "if": {
+              "type": "object",
+              "anyOf": [
+                {
+                  "properties": {
+                    "uuid": { "const": "d0a980b5-c644-4dcc-85a1-283799a58f40" }
+                  },
+                  "required": ["uuid"]
+                },
+                {
+                  "properties": {
+                    "name": { "const": "NZ-1.0" }
+                  },
+                  "required": ["name"]
+                }
+              ]
+            },
+            "then": { "$ref": "#/$defs/conventionMetadata" }
           }
         }
-      },
-      "required": ["zarr_conventions"]
+      }
     }
   },
-  "required": ["zarr_format", "node_type", "attributes"],
+  "required": ["zarr_format", "node_type"],
   "additionalProperties": true,
   "allOf": [
     {
@@ -38,9 +54,7 @@
           "node_type": { "const": "group" }
         }
       },
-      "then": {
-        "$ref": "#/$defs/groupRequirements"
-      }
+      "then": { "$ref": "#/$defs/groupRequirements" }
     },
     {
       "if": {
@@ -48,9 +62,7 @@
           "node_type": { "const": "array" }
         }
       },
-      "then": {
-        "$ref": "#/$defs/arrayRequirements"
-      }
+      "then": { "$ref": "#/$defs/arrayRequirements" }
     }
   ],
   "$defs": {
@@ -60,12 +72,12 @@
       "properties": {
         "schema_url": {
           "type": "string",
-          "const": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v1/schema.json",
+          "const": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v0.1/schema.json",
           "description": "URL to the JSON Schema definition for this convention"
         },
         "spec_url": {
           "type": "string",
-          "const": "https://github.com/zarr-conventions/nz/blob/v1/README.md",
+          "const": "https://github.com/zarr-conventions/nz/blob/v0.1/README.md",
           "description": "URL to the full specification document"
         },
         "uuid": {
@@ -90,59 +102,35 @@
       ],
       "additionalProperties": false
     },
-    "zarrDataType": {
+    "conventionsString": {
       "type": "string",
-      "description": "Zarr v3 data type name",
-      "enum": [
-        "bool",
-        "int8",
-        "uint8",
-        "int16",
-        "uint16",
-        "int32",
-        "uint32",
-        "int64",
-        "uint64",
-        "float32",
-        "float64",
-        "complex64",
-        "complex128"
-      ]
-    },
-    "nczarrAttr": {
-      "type": "object",
-      "description": "The _nczarr_attr attribute: attribute type annotations using Zarr v3 data type names",
-      "properties": {
-        "types": {
-          "type": "object",
-          "description": "Maps attribute names to Zarr v3 data type names",
-          "additionalProperties": {
-            "$ref": "#/$defs/zarrDataType"
-          }
-        }
-      },
-      "required": ["types"],
-      "additionalProperties": false
+      "pattern": "(^|\\s)[Nn][Zz]-1\\.0(\\s|$)",
+      "description": "Space-separated convention identifiers; MUST include NZ-1.0 as a whole identifier, matched without regard to case"
     },
     "groupRequirements": {
       "type": "object",
-      "description": "Requirements specific to group nodes in NZ",
+      "description": "Requirements for the root group of an NZ dataset. A schema sees one zarr.json document and cannot tell a root group from a child group, so this branch is meant for root group documents only.",
       "properties": {
         "attributes": {
           "type": "object",
-          "properties": {
-            "conventions": {
-              "type": "string",
-              "pattern": "NZ-1\\.0",
-              "description": "Space-separated convention identifiers; MUST include NZ-1.0"
+          "description": "The declaration is carried by conventions (preferred) or Conventions (netCDF spelling); at least one must include NZ-1.0",
+          "anyOf": [
+            {
+              "properties": {
+                "conventions": { "$ref": "#/$defs/conventionsString" }
+              },
+              "required": ["conventions"]
             },
-            "_nczarr_attr": {
-              "$ref": "#/$defs/nczarrAttr"
+            {
+              "properties": {
+                "Conventions": { "$ref": "#/$defs/conventionsString" }
+              },
+              "required": ["Conventions"]
             }
-          },
-          "required": ["conventions"]
+          ]
         }
-      }
+      },
+      "required": ["attributes"]
     },
     "arrayRequirements": {
       "type": "object",
@@ -159,21 +147,25 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "Dimension labels; MUST have same length as shape; no null or empty entries"
+          "description": "Dimension labels; no null or empty entries. MUST have the same length as shape, which this schema cannot check."
         },
         "data_type": {
-          "type": "string",
-          "description": "Array data type"
+          "description": "Array data type: a name, or an object with a name for Zarr v3 extension data types",
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" }
+              },
+              "required": ["name"]
+            }
+          ]
         },
         "attributes": {
           "type": "object",
           "properties": {
-            "_FillValue": {
-              "description": "Semantic missing data indicator"
-            },
-            "_nczarr_attr": {
-              "$ref": "#/$defs/nczarrAttr"
-            }
+            "_FillValue": { "description": "Semantic missing data indicator" }
           },
           "additionalProperties": true
         }
