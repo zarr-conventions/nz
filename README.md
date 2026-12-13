@@ -2,8 +2,8 @@
 
 - **UUID**: d0a980b5-c644-4dcc-85a1-283799a58f40
 - **Name**: NZ-1.0
-- **Schema URL**: "https://github.com/zarr-conventions/nz/blob/v1-proposed/schema.json"
-- **Spec URL**: "https://github.com/zarr-conventions/nz/blob/v1-proposed/README.md"
+- **Schema URL**: "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v0.1/schema.json"
+- **Spec URL**: "https://github.com/zarr-conventions/nz/blob/v0.1/README.md"
 - **Scope**: Array, Group
 - **Extension Maturity Classification**: Proposal
 - **Owner**: @dblodgett-usgs
@@ -101,8 +101,8 @@ NZ-1.0 is registered in the [zarr-conventions-spec](https://github.com/zarr-conv
 {
   "zarr_conventions": [
     {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/nz/blob/v1/README.md",
+      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v0.1/schema.json",
+      "spec_url": "https://github.com/zarr-conventions/nz/blob/v0.1/README.md",
       "uuid": "d0a980b5-c644-4dcc-85a1-283799a58f40",
       "name": "NZ-1.0",
       "description": "Structural interoperability layer for scientific array conventions on Zarr v3"

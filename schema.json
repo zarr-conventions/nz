@@ -72,12 +72,12 @@
       "properties": {
         "schema_url": {
           "type": "string",
-          "const": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v1/schema.json",
+          "const": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v0.1/schema.json",
           "description": "URL to the JSON Schema definition for this convention"
         },
         "spec_url": {
           "type": "string",
-          "const": "https://github.com/zarr-conventions/nz/blob/v1/README.md",
+          "const": "https://github.com/zarr-conventions/nz/blob/v0.1/README.md",
           "description": "URL to the full specification document"
         },
         "uuid": {
